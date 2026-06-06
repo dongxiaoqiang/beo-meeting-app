@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topic 列表展示风格预览</title>
+  <style>
+    :root {
+      --beo-blue: #2f5da8;
+      --beo-blue-dark: #244a86;
+      --beo-bg: #eef1f5;
+      --beo-border: #dde3ec;
+      --beo-text: #1f2937;
+      --beo-muted: #64748b;
+      --green: #16803a;
+      --orange: #b7791f;
+      --red: #b42318;
+      --cyan: #0e7490;
+      --gray: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--beo-bg);
+      color: var(--beo-text);
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    .preview-shell {
+      display: grid;
+      gap: 18px;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 26px;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 24px;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .preview-header h1 {
+      margin: 0 0 6px;
+      color: #102033;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .preview-header p {
+      margin: 0;
+      color: var(--beo-muted);
+      font-size: 14px;
+    }
+
+    .preview-note {
+      max-width: 520px;
+      padding: 12px 14px;
+      border: 1px solid #cfe0f7;
+      border-radius: 6px;
+      background: #f7fbff;
+      color: #244f92;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .design-plan {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .plan-card,
+    .style-section {
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .plan-card {
+      padding: 16px;
+      border-top: 4px solid var(--beo-blue);
+    }
+
+    .plan-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #102033;
+      font-size: 15px;
+    }
+
+    .plan-card p {
+      margin: 0;
+      color: var(--beo-muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .style-section {
+      overflow: hidden;
+    }
+
+    .style-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--beo-border);
+    }
+
+    .style-title h2 {
+      margin: 0 0 5px;
+      color: #102033;
+      font-size: 20px;
+    }
+
+    .style-title p {
+      margin: 0;
+      color: var(--beo-muted);
+      font-size: 13px;
+    }
+
+    .recommend-tag {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #e9f3ff;
+      color: #244f92;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .preview-table-wrap {
+      overflow-x: auto;
+      padding: 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      font-size: 13px;
+    }
+
+    th {
+      padding: 12px 14px;
+      background: var(--beo-blue);
+      color: #fff;
+      font-weight: 800;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th:first-child {
+      border-radius: 6px 0 0 0;
+    }
+
+    th:last-child {
+      border-radius: 0 6px 0 0;
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid #e3e9f2;
+      background: #fff;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: #f8fbff;
+    }
+
+    .col-topic {
+      width: 300px;
+    }
+
+    .col-chip {
+      width: 118px;
+      text-align: center;
+    }
+
+    .col-meeting {
+      width: 220px;
+    }
+
+    .col-progress {
+      width: 150px;
+    }
+
+    .col-status {
+      width: 120px;
+    }
+
+    .col-time {
+      width: 145px;
+    }
+
+    .col-actions {
+      width: 110px;
+      text-align: right;
+    }
+
+    .topic-cell {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .topic-title-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .topic-title-line strong {
+      display: -webkit-box;
+      overflow: hidden;
+      color: #102033;
+      font-size: 14px;
+      line-height: 1.35;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .topic-index {
+      display: inline-grid;
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      border-radius: 6px;
+      background: #eef4ff;
+      color: #244f92;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .topic-subline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: var(--beo-muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .topic-subline span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .topic-comment {
+      display: -webkit-box;
+      overflow: hidden;
+      color: #53657d;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .chip-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 46px;
+      min-height: 24px;
+      padding: 3px 8px;
+      border: 1px solid #d7e4f8;
+      border-radius: 999px;
+      background: #eef5ff;
+      color: #244f92;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .chip.category {
+      border-color: #d8dee9;
+      background: #f7f9fc;
+      color: #334155;
+    }
+
+    .chip.shared {
+      border-color: #cbd5e1;
+      background: #edf2f7;
+      color: #475569;
+    }
+
+    .chip.more {
+      min-width: 34px;
+      background: #fff;
+      color: #64748b;
+    }
+
+    .meeting-link {
+      display: grid;
+      min-width: 0;
+      gap: 2px;
+      color: #1f2937;
+      line-height: 1.35;
+    }
+
+    .meeting-link strong,
+    .meeting-link span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .meeting-link strong {
+      color: #244f92;
+      font-weight: 800;
+    }
+
+    .meeting-link span {
+      color: var(--beo-muted);
+      font-size: 12px;
+    }
+
+    .progress-cell {
+      display: grid;
+      gap: 7px;
+    }
+
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #102033;
+      font-weight: 800;
+    }
+
+    .progress-head span {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e8f6ee;
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .progress-head span.warn {
+      background: #fff7e8;
+      color: var(--orange);
+    }
+
+    .progress-head span.risk {
+      background: #fff1f0;
+      color: var(--red);
+    }
+
+    .bar {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e6edf5;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--beo-blue);
+    }
+
+    .bar i.warn {
+      background: var(--orange);
+    }
+
+    .bar i.risk {
+      background: var(--red);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-draft {
+      background: var(--gray);
+    }
+
+    .status-submitted {
+      background: var(--orange);
+    }
+
+    .status-approved {
+      background: var(--green);
+    }
+
+    .status-rejected {
+      background: var(--red);
+    }
+
+    .status-meeting {
+      background: var(--cyan);
+    }
+
+    .action-set {
+      display: inline-flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .icon-button {
+      display: inline-grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border: 0;
+      border-radius: 6px;
+      background: #2f5da8;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .icon-button.danger {
+      background: #b42318;
+    }
+
+    .card-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .topic-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 170px;
+      gap: 14px;
+      padding: 16px;
+      border: 1px solid #dfe7f2;
+      border-left: 4px solid var(--beo-blue);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .topic-card-main {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topic-card-title {
+      display: -webkit-box;
+      overflow: hidden;
+      margin: 0;
+      color: #102033;
+      font-size: 16px;
+      line-height: 1.35;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .topic-card-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      color: var(--beo-muted);
+      font-size: 12px;
+    }
+
+    .topic-card-meta div {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .topic-card-meta span {
+      color: #8a98aa;
+      font-weight: 700;
+    }
+
+    .topic-card-meta strong {
+      overflow: hidden;
+      color: #334155;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .topic-card-side {
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+      padding-left: 14px;
+      border-left: 1px solid #e3e9f2;
+    }
+
+    .compact-board {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+    }
+
+    .compact-row {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) 150px 150px 120px 120px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid #dfe7f2;
+      border-radius: 7px;
+      background: #fff;
+    }
+
+    .compact-topic-title {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .compact-topic-title strong {
+      overflow: hidden;
+      color: #102033;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .compact-topic-title small {
+      overflow: hidden;
+      color: var(--beo-muted);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pros-cons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 0 16px 16px;
+    }
+
+    .pros-cons div {
+      padding: 12px;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .pros-cons strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #102033;
+    }
+
+    @media (max-width: 1100px) {
+      .design-plan,
+      .card-list,
+      .pros-cons {
+        grid-template-columns: 1fr;
+      }
+
+      .topic-card,
+      .compact-row {
+        grid-template-columns: 1fr;
+      }
+
+      .topic-card-side {
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid #e3e9f2;
+        padding-top: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="preview-shell">
+    <section class="preview-header">
+      <div>
+        <h1>Topic 列表展示风格预览</h1>
+        <p>仅用于确认视觉方向，不接入真实接口，不影响当前草稿箱页面。</p>
+      </div>
+      <div class="preview-note">
+        建议优先看方案 A：它保留旧系统表格布局和数据密度，同时解决标题、标签、状态和完善度混排的问题，迁移风险最低。
+      </div>
+    </section>
+
+    <section class="design-plan">
+      <article class="plan-card">
+        <strong>1. 标题成为主信息</strong>
+        <p>Topic 标题固定为两行省略，下面承载审批意见、授权来源、汇报人等弱信息，避免标签和标题挤在同一行。</p>
+      </article>
+      <article class="plan-card">
+        <strong>2. 标签固定区域</strong>
+        <p>采购方向、类别、授权等标签统一顺序、统一高度和间距，长短不同也不会影响列对齐。</p>
+      </article>
+      <article class="plan-card">
+        <strong>3. 状态语义颜色</strong>
+        <p>草稿灰、待审橙、已通过绿、驳回红、已入会议蓝绿，用户扫表时先看颜色再读文字。</p>
+      </article>
+      <article class="plan-card">
+        <strong>4. 多页面通用</strong>
+        <p>后续抽成 TopicTitleCell、TopicMetaChips、TopicStatusBadge，覆盖草稿箱、审批页、会议详情和我的会议。</p>
+      </article>
+    </section>
+
+    <section class="style-section">
+      <div class="style-title">
+        <div>
+          <h2>方案 A：增强表格版</h2>
+          <p>保留当前表格工作流，适合 800+ Topic 的批量筛选、翻页、查看和管理。</p>
+        </div>
+        <span class="recommend-tag">推荐落地</span>
+      </div>
+      <div class="preview-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-topic">Topic 主信息</th>
+              <th class="col-chip">标签</th>
+              <th>创建人</th>
+              <th class="col-meeting">目标会议</th>
+              <th class="col-progress">完善度</th>
+              <th class="col-status">状态</th>
+              <th class="col-time">更新时间</th>
+              <th class="col-actions">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="topic-cell">
+                  <div class="topic-title-line">
+                    <span class="topic-index">1</span>
+                    <strong title="DEMO-年度框架专题2：价格联动与供应保障复盘">DEMO-年度框架专题2：价格联动与供应保障复盘</strong>
+                  </div>
+                  <div class="topic-subline"><span>汇报人：采购负责人</span><span>材料 3 个</span></div>
+                  <div class="topic-comment">审批意见：补充材料版本变更说明，确认供应商报价口径后可进入议程。</div>
+                </div>
+              </td>
+              <td><div class="chip-row"><span class="chip">TPE</span><span class="chip category">决策</span><span class="chip shared">授权</span></div></td>
+              <td>演示用户026</td>
+              <td><div class="meeting-link"><strong>DEMO-20260195</strong><span>DEMO-BEP IT 服务 BEO Meeting</span></div></td>
+              <td><div class="progress-cell"><div class="progress-head"><strong>80%</strong><span>基本就绪</span></div><div class="bar"><i style="width:80%"></i></div></div></td>
+              <td><span class="status-pill status-approved">已通过</span></td>
+              <td>2026-06-06 18:03</td>
+              <td><div class="action-set"><button class="icon-button">看</button><button class="icon-button danger">删</button></div></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="topic-cell">
+                  <div class="topic-title-line">
+                    <span class="topic-index">2</span>
+                    <strong title="DEMO-供应准入专项：第二来源导入风险评估">DEMO-供应准入专项：第二来源导入风险评估</strong>
+                  </div>
+                  <div class="topic-subline"><span>汇报人：质量负责人</span><span>材料 1 个</span></div>
+                  <div class="topic-comment">目的：明确第二来源导入节奏，降低供应中断风险。</div>
+                </div>
+              </td>
+              <td><div class="chip-row"><span class="chip">IDP</span><span class="chip category">提案</span></div></td>
+              <td>演示用户021</td>
+              <td><div class="meeting-link"><strong>DEMO-20260200</strong><span>DEMO-IDP 原材料 BEO Meeting</span></div></td>
+              <td><div class="progress-cell"><div class="progress-head"><strong>50%</strong><span class="warn">待补充</span></div><div class="bar"><i class="warn" style="width:50%"></i></div></div></td>
+              <td><span class="status-pill status-submitted">待审批</span></td>
+              <td>2026-06-06 17:55</td>
+              <td><div class="action-set"><button class="icon-button">看</button><button class="icon-button danger">删</button></div></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="topic-cell">
+                  <div class="topic-title-line">
+                    <span class="topic-index">3</span>
+                    <strong title="DEMO-物流专项2：跨区域运输路线优化">DEMO-物流专项2：跨区域运输路线优化</strong>
+                  </div>
+                  <div class="topic-subline"><span>汇报人：物流计划部</span><span>材料 0 个</span></div>
+                  <div class="topic-comment">缺口：暂无附件，缺少成本测算和时间窗口。</div>
+                </div>
+              </td>
+              <td><div class="chip-row"><span class="chip">TPM</span><span class="chip category">同步</span><span class="chip more">+2</span></div></td>
+              <td>演示用户031</td>
+              <td><div class="meeting-link"><strong>开放提交</strong><span>待审批时选择目标会议</span></div></td>
+              <td><div class="progress-cell"><div class="progress-head"><strong>30%</strong><span class="risk">风险</span></div><div class="bar"><i class="risk" style="width:30%"></i></div></div></td>
+              <td><span class="status-pill status-draft">草稿</span></td>
+              <td>2026-06-06 17:37</td>
+              <td><div class="action-set"><button class="icon-button">编</button><button class="icon-button danger">删</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pros-cons">
+        <div><strong>优点</strong>保留原表格，信息密度高，适合分页大数据；标签和状态稳定对齐。</div>
+        <div><strong>代价</strong>移动端仍需要横向滚动；复杂信息只展示摘要，详情仍进编辑/查看页。</div>
+        <div><strong>适用</strong>草稿箱、会议列表中的 Topic 汇总、我的 Topic 清单。</div>
+      </div>
+    </section>
+
+    <section class="style-section">
+      <div class="style-title">
+        <div>
+          <h2>方案 B：信息卡片版</h2>
+          <p>更现代、可读性更强，适合审批页和低频浏览，但 800+ 数据密度略低。</p>
+        </div>
+      </div>
+      <div class="card-list">
+        <article class="topic-card">
+          <div class="topic-card-main">
+            <h3 class="topic-card-title">DEMO-年度框架专题2：价格联动与供应保障复盘</h3>
+            <div class="chip-row"><span class="chip">TPE</span><span class="chip category">决策</span><span class="chip shared">授权查看</span></div>
+            <div class="topic-comment">审批意见：补充材料版本变更说明，确认供应商报价口径后可进入议程。</div>
+            <div class="topic-card-meta">
+              <div><span>创建人</span><strong>演示用户026</strong></div>
+              <div><span>目标会议</span><strong>DEMO-20260195</strong></div>
+              <div><span>更新时间</span><strong>2026-06-06 18:03</strong></div>
+            </div>
+          </div>
+          <aside class="topic-card-side">
+            <div class="progress-cell"><div class="progress-head"><strong>80%</strong><span>基本就绪</span></div><div class="bar"><i style="width:80%"></i></div></div>
+            <span class="status-pill status-approved">已通过</span>
+            <div class="action-set"><button class="icon-button">看</button><button class="icon-button danger">删</button></div>
+          </aside>
+        </article>
+        <article class="topic-card">
+          <div class="topic-card-main">
+            <h3 class="topic-card-title">DEMO-供应准入专项：第二来源导入风险评估</h3>
+            <div class="chip-row"><span class="chip">IDP</span><span class="chip category">提案</span></div>
+            <div class="topic-comment">目的：明确第二来源导入节奏，降低供应中断风险。</div>
+            <div class="topic-card-meta">
+              <div><span>创建人</span><strong>演示用户021</strong></div>
+              <div><span>目标会议</span><strong>DEMO-20260200</strong></div>
+              <div><span>更新时间</span><strong>2026-06-06 17:55</strong></div>
+            </div>
+          </div>
+          <aside class="topic-card-side">
+            <div class="progress-cell"><div class="progress-head"><strong>50%</strong><span class="warn">待补充</span></div><div class="bar"><i class="warn" style="width:50%"></i></div></div>
+            <span class="status-pill status-submitted">待审批</span>
+            <div class="action-set"><button class="icon-button">看</button><button class="icon-button danger">删</button></div>
+          </aside>
+        </article>
+      </div>
+      <div class="pros-cons">
+        <div><strong>优点</strong>阅读体验最好，能容纳较长标题、审批意见和业务摘要。</div>
+        <div><strong>代价</strong>每屏展示条数少，不适合频繁批量定位；需要分页配合筛选。</div>
+        <div><strong>适用</strong>Topic 审批页、我的待办、会议详情中的少量 Topic 展示。</div>
+      </div>
+    </section>
+
+    <section class="style-section">
+      <div class="style-title">
+        <div>
+          <h2>方案 C：紧凑工作台版</h2>
+          <p>比表格更轻，适合做右侧抽屉或会中侧栏，但正式草稿箱信息会偏少。</p>
+        </div>
+      </div>
+      <div class="compact-board">
+        <div class="compact-row">
+          <div class="compact-topic-title"><strong>DEMO-年度框架专题2：价格联动与供应保障复盘</strong><small>审批意见：补充材料版本变更说明</small></div>
+          <div class="chip-row"><span class="chip">TPE</span><span class="chip category">决策</span></div>
+          <div class="progress-cell"><div class="progress-head"><strong>80%</strong><span>就绪</span></div><div class="bar"><i style="width:80%"></i></div></div>
+          <span class="status-pill status-approved">已通过</span>
+          <div class="action-set"><button class="icon-button">看</button></div>
+        </div>
+        <div class="compact-row">
+          <div class="compact-topic-title"><strong>DEMO-物流专项2：跨区域运输路线优化</strong><small>缺少附件、成本测算和时间窗口</small></div>
+          <div class="chip-row"><span class="chip">TPM</span><span class="chip category">同步</span></div>
+          <div class="progress-cell"><div class="progress-head"><strong>30%</strong><span class="risk">风险</span></div><div class="bar"><i class="risk" style="width:30%"></i></div></div>
+          <span class="status-pill status-draft">草稿</span>
+          <div class="action-set"><button class="icon-button">编</button></div>
+        </div>
+      </div>
+      <div class="pros-cons">
+        <div><strong>优点</strong>非常利于快速扫读，行高稳定，侧栏和小屏适配好。</div>
+        <div><strong>代价</strong>隐藏的信息较多，不能替代主列表；需要详情页承接。</div>
+        <div><strong>适用</strong>会议详情侧栏、会中 Topic 队列、我的会议概览。</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

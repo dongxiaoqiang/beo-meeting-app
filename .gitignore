@@ -1,0 +1,16 @@
+.env
+.idea/
+*.log
+backend/app/scripts/public.sql
+venv/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/uploads/
+data/previews/
+data/logs/
+logs/
+
+.tools/
